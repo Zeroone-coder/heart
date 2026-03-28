@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>生日祝福 ❤️</title>
+<style>
+    body {
+        margin: 0;
+        background: black;
+        overflow: hidden;
+        height: 100vh;
+        font-family: sans-serif;
+    }
+
+    canvas {
+        position: absolute;
+        top: 0;
+        left: 0;
+    }
+
+    #msg {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 28px;
+        color: white;
+        opacity: 0;
+        text-align: center;
+        transition: 1s;
+    }
+</style>
+</head>
+<body>
+
+<canvas id="c"></canvas>
+<div id="msg">对不起，今天让你不开心了</div>
+
+<script>
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+// 中心跳动的粉色爱心
+let t = 0;
+function drawHeart(scale) {
+    const cx = canvas.width / 2;
+    const cy = canvas.height / 2;
+    ctx.fillStyle = "pink";
+    for(let x=-2;x<2;x+=0.01){
+        for(let y=-2;y<2;y+=0.01){
+            let yy = -y;
+            let formula = Math.pow(x*x + yy*yy -1,3) - x*x*yy*yy*yy;
+            if(formula <=0){
+                let px = cx + x*200*scale;
+                let py = cy + y*200*scale;
+                ctx.fillRect(px, py, 2, 2);
+            }
+        }
+    }
+}
+
+// 随机飘的祝福文字
+const wishes = ["生日快乐","身体健康","开心顺利","学习进步","笑口常开","心想事成"];
+let floatingTexts = [];
+for(let i=0;i<80;i++){
+    floatingTexts.push({
+        x: Math.random()*canvas.width,
+        y: Math.random()*canvas.height,
+        text: wishes[Math.floor(Math.random()*wishes.length)],
+        speed: Math.random()*0.5+0.2,
+        fontSize: Math.floor(Math.random()*24+16)
+    });
+}
+
+function animate(){
+    t +=0.05;
+    let scale = 1 + 0.1*Math.sin(t*2);
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    drawHeart(scale);
+
+    ctx.fillStyle = "white";
+    for(let f of floatingTexts){
+        ctx.font = f.fontSize+"px sans-serif";
+        ctx.fillText(f.text, f.x, f.y);
+        f.y -= f.speed;
+        if(f.y < -50) f.y = canvas.height + 50;
+    }
+
+    requestAnimationFrame(animate);
+}
+
+animate();
+
+// 6秒后隐藏所有祝福和心，只显示道歉文字
+setTimeout(()=>{
+    canvas.style.display = "none";
+    document.getElementById("msg").style.opacity = 1;
+},6000);
+
+</script>
+</body>
+</html>
